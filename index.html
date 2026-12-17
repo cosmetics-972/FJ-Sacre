@@ -23,4 +23,54 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <p><strong>Retrait :</strong> après confirmation de votre commande sur WhatsApp 0696 70 54 82. Lieu : JR Cosmetics, 97232 Main Propre. Frais de préparation / livraison : 12 € hors site.</p>
 <p style="text-align:center;font-weight:bold">Commande et confirmation : WhatsApp 0696 70 54 82</p>
 </section>
+
+<!-- JR-CATEGORIES-V1 -->
+<style>#jr-cat-bar{position:sticky;top:0;z-index:9999;background:#0d0b08;border-bottom:2px solid #d4af37;padding:10px 8px;overflow-x:auto;white-space:nowrap;text-align:center;scrollbar-width:none}#jr-cat-bar::-webkit-scrollbar{display:none}#jr-cat-bar button{background:#1c1710;color:#f3d98b;border:1px solid #d4af37;border-radius:999px;padding:8px 14px;margin:0 4px;font-weight:700;font-size:14px;cursor:pointer}#jr-cat-bar button.jr-cat-actif{background:#d4af37;color:#111}</style>
+<nav id="jr-cat-bar" aria-label="Catégories"><button type="button" data-jr-filter="tout">Tout</button><button type="button" data-jr-filter="bracelets-astrologiques">Bracelets Astrologiques</button><button type="button" data-jr-filter="trios-signes">Trios Signes</button><button type="button" data-jr-filter="bracelets-pierres">Bracelets Pierres</button><button type="button" data-jr-filter="huiles">Huiles</button><button type="button" data-jr-filter="spiritualite">Spiritualité</button></nav>
+<script>(function(){
+var RULES=[["bracelets-astrologiques", ["bracelet astrologique"]], ["trios-signes", ["trio"]], ["huiles", ["huile"]], ["bracelets-pierres", ["bracelet"]], ["spiritualite", ["spirituel", "energie", "sacre", "encens", "bougie", "purification"]]],FALLBACK="spiritualite";
+function norm(t){return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim();}
+var bar=document.getElementById("jr-cat-bar");
+if(bar&&document.body&&document.body.firstChild!==bar){document.body.insertBefore(bar,document.body.firstChild);}
+var base=[].slice.call(document.querySelectorAll(".card,.fj-card,.jr-card,.more-card,article"));
+base=base.filter(function(el){return !base.some(function(o){return o!==el&&el.contains(o);});});
+function hasWa(el){return el.innerHTML.indexOf("wa"+".me")>=0;}
+var extra=[].slice.call(document.querySelectorAll("div")).filter(function(el){
+ if(el.className)return false;
+ if(base.some(function(b){return b===el||b.contains(el)||el.contains(b);}))return false;
+ var t=el.innerText||"";
+ return el.querySelector("h3")&&t.length<900&&(t.indexOf("\u20ac")>=0||hasWa(el));
+});
+extra=extra.filter(function(el){return !extra.some(function(o){return o!==el&&el.contains(o);});});
+var cards=base.concat(extra).sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1;});
+cards=cards.filter(function(el){
+ var h=el.querySelector("h3");if(!h||!h.innerText.trim())return false;
+ var cls=el.className||"",t=el.innerText||"";
+ if(/(^| )card( |$)/.test(cls)&&!/(fj-card|jr-card|more-card)/.test(cls)&&t.indexOf("\u20ac")<0)return false;
+ return t.indexOf("\u20ac")>=0||hasWa(el)||/(more-card|jr-card|fj-card)/.test(cls);
+});
+var counts={tout:cards.length};
+cards.forEach(function(el){
+ var h=el.querySelector("h3");
+ var hay=norm((h?h.innerText:"")+" "+(el.className||"").replace(/-/g," "));
+ var cat=FALLBACK;
+ for(var i=0;i<RULES.length;i++){var kws=RULES[i][1],ok=false;for(var j=0;j<kws.length;j++){if(hay.indexOf(kws[j])>=0){ok=true;break;}}if(ok){cat=RULES[i][0];break;}}
+ el.setAttribute("data-jr-cat",cat);el.style.scrollMarginTop="84px";el.dataset.jrDisplay=el.style.display||"";
+ counts[cat]=(counts[cat]||0)+1;
+});
+var btns=[].slice.call(bar.querySelectorAll("button[data-jr-filter]"));
+btns.forEach(function(b){
+ var k=b.getAttribute("data-jr-filter"),n=counts[k]||0;
+ if(k!=="tout"&&n===0){b.style.display="none";return;}
+ b.textContent=b.textContent+" ("+n+")";
+ if(k==="tout")b.classList.add("jr-cat-actif");
+ b.addEventListener("click",function(){
+  btns.forEach(function(x){x.classList.remove("jr-cat-actif");});b.classList.add("jr-cat-actif");
+  var first=null;
+  cards.forEach(function(el){var show=(k==="tout"||el.getAttribute("data-jr-cat")===k);el.style.display=show?(el.dataset.jrDisplay||""):"none";if(show&&!first)first=el;});
+  if(k!=="tout"&&first)first.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+});
+})();</script>
+<!-- /JR-CATEGORIES-V1 -->
 </body></html>
